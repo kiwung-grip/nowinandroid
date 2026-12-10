@@ -1,0 +1,45 @@
+# detekt — 이 저장소의 "금지 목록".
+#
+# 역할을 나눈다.
+#   ktlint    형식 (띄어쓰기 · 줄바꿈 · import 정렬)
+#   detekt    금지 API  ← 이 파일
+#   Konsist   구조 (레이어 · 네이밍 규약)
+#
+# detekt 기본값을 그대로 켜면 NIA 에서 444건이 터진다. 그중 대부분은
+# 이 코드베이스에서 규칙이 아닌 것들이다 — Compose 함수가 PascalCase 인 것,
+# 16.dp 같은 치수가 "매직 넘버"로 잡히는 것. 도구 기본값은 팀 규칙이 아니다.
+#
+# 그래서 다른 영역은 전부 끄고 금지 목록만 남긴다.
+# 각 항목의 reason 은 위반할 때 같이 출력된다 — AI 가 그걸 읽고 고친다.
+
+comments:      { active: false }
+complexity:    { active: false }
+coroutines:    { active: false }
+empty-blocks:  { active: false }
+exceptions:    { active: false }
+naming:        { active: false }
+performance:   { active: false }
+potential-bugs: { active: false }
+
+style:
+  active: true
+  # ktlint 와 겹치거나 이 코드베이스에 안 맞는 것들
+  MagicNumber:                      { active: false }
+  MaxLineLength:                    { active: false }
+  ForbiddenComment:                 { active: false }
+  UnusedPrivateMember:              { active: false }
+  UtilityClassWithPublicConstructor: { active: false }
+  UseCheckOrError:                  { active: false }
+  SerialVersionUIDInSerializableClass: { active: false }
+
+  ForbiddenImport:
+    active: true
+    imports:
+      - reason: '로그는 한 곳으로 모은다. core:common 의 로거를 써라 — android.util.Log 는 테스트에서 동작하지 않는다'
+        value: 'android.util.Log'
+
+  ForbiddenMethodCall:
+    active: true
+    methods:
+      - reason: '전역 스코프는 취소되지 않는다. viewModelScope 나 주입받은 CoroutineScope 를 써라'
+        value: 'kotlinx.coroutines.GlobalScope'
