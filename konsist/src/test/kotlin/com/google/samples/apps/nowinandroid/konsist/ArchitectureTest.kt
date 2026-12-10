@@ -35,52 +35,49 @@ import kotlin.test.assertTrue
  * 실패해도 빌드를 죽이지 않는다 (ignoreFailures). JUnit XML 을 andcon 이 읽는다.
  */
 class ArchitectureTest {
-
     private val project = Konsist.scopeFromProject()
+
+    /** 위반 목록을 한 줄씩 들여써서 붙인다. 실패 메시지에 그대로 들어간다. */
+    private fun lines(violations: List<String>): String =
+        violations.joinToString(separator = "") { "\n  $it" }
 
     @Test
     fun `core 모듈은 feature 를 import 하지 않는다`() {
-        val violations = project.files
-            .filter { "/core/" in it.path }
-            .filter { file ->
-                file.imports.any { it.name.startsWith("com.google.samples.apps.nowinandroid.feature") }
-            }
-            .map { it.path }
+        val violations =
+            project.files
+                .filter { "/core/" in it.path }
+                .filter { file ->
+                    file.imports.any { it.name.startsWith("com.google.samples.apps.nowinandroid.feature") }
+                }
+                .map { it.path }
 
-        assertTrue(
-            violations.isEmpty(),
-            "core 가 feature 를 import 했다. 의존은 feature -> core 한 방향이다:\n" +
-                violations.joinToString("\n") { "  $it" },
-        )
+        val message = "core 가 feature 를 import 했다. 의존은 feature -> core 한 방향이다:"
+        assertTrue(violations.isEmpty(), message + lines(violations))
     }
 
     @Test
     fun `UseCase 는 operator fun invoke 를 갖는다`() {
-        val violations = project.classes()
-            .filter { it.name.endsWith("UseCase") }
-            .filter { klass ->
-                klass.functions().none { it.name == "invoke" && it.hasOperatorModifier }
-            }
-            .map { it.name }
+        val violations =
+            project.classes()
+                .filter { it.name.endsWith("UseCase") }
+                .filter { klass ->
+                    klass.functions().none { it.name == "invoke" && it.hasOperatorModifier }
+                }
+                .map { it.name }
 
-        assertTrue(
-            violations.isEmpty(),
-            "UseCase 는 함수처럼 불린다. operator fun invoke 를 둬라:\n" +
-                violations.joinToString("\n") { "  $it" },
-        )
+        val message = "UseCase 는 함수처럼 불린다. operator fun invoke 를 둬라:"
+        assertTrue(violations.isEmpty(), message + lines(violations))
     }
 
     @Test
     fun `ViewModel 은 app 이나 feature 에만 둔다`() {
-        val violations = project.classes()
-            .filter { it.name.endsWith("ViewModel") }
-            .filterNot { "/app/" in it.path || "/feature/" in it.path }
-            .map { "${it.name}  (${it.path})" }
+        val violations =
+            project.classes()
+                .filter { it.name.endsWith("ViewModel") }
+                .filterNot { "/app/" in it.path || "/feature/" in it.path }
+                .map { "${it.name}  (${it.path})" }
 
-        assertTrue(
-            violations.isEmpty(),
-            "ViewModel 은 화면에 붙는 것이다. core 에 두면 재사용이 아니라 결합이 된다:\n" +
-                violations.joinToString("\n") { "  $it" },
-        )
+        val message = "ViewModel 은 화면에 붙는 것이다. core 에 두면 재사용이 아니라 결합이 된다:"
+        assertTrue(violations.isEmpty(), message + lines(violations))
     }
 }

@@ -47,7 +47,7 @@ plugins {
 // 루트에서 한 번만 돌려 전 모듈의 .kt 를 훑는다 (모듈마다 플러그인을 붙이지 않는다).
 detekt {
     buildUponDefaultConfig = true
-    ignoreFailures = true   // 사실만 낸다. 판정은 andcon 이
+    ignoreFailures = true // 사실만 낸다. 판정은 andcon 이
     parallel = true
     config.setFrom(files("config/detekt/detekt.yml"))
     source.setFrom(files(rootDir))
@@ -88,8 +88,9 @@ dependencies {
 // 기준 브랜치와의 차이. 한 티켓이 바꾼 것 "전부" 가 검사 범위여야 하므로
 // 마지막 커밋(HEAD^)이 아니라 분기점부터 본다.  -PaxBase=develop 으로 바꾼다
 val axBase = (findProperty("axBase") as String?) ?: "main"
-val axKtlintOut = (findProperty("axKtlintOut") as String?)
-    ?: layout.buildDirectory.file("reports/ktlint/ktlint.json").get().asFile.path
+val axKtlintOut =
+    (findProperty("axKtlintOut") as String?)
+        ?: layout.buildDirectory.file("reports/ktlint/ktlint.json").get().asFile.path
 
 // git 은 providers.exec 로 돌린다. 설정 캐시가 이걸 입력으로 추적해 준다 —
 // doFirst 안에서 직접 돌리면 스크립트 객체를 붙잡아 캐시가 깨진다
@@ -142,8 +143,9 @@ tasks.register<JavaExec>("ktlintChanged") {
 val axChangedFiles: List<File> =
     axChangedKt.get().map { File(rootDir, it) }.filter { it.exists() }
 
-val axDetektOut = (findProperty("axDetektOut") as String?)
-    ?: layout.buildDirectory.file("reports/detekt/detekt-changed.xml").get().asFile.path
+val axDetektOut =
+    (findProperty("axDetektOut") as String?)
+        ?: layout.buildDirectory.file("reports/detekt/detekt-changed.xml").get().asFile.path
 
 tasks.register<io.gitlab.arturbosch.detekt.Detekt>("detektChanged") {
     group = "verification"
