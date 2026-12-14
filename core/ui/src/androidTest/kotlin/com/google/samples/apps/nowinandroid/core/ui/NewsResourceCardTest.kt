@@ -18,12 +18,18 @@ package com.google.samples.apps.nowinandroid.core.ui
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertContentDescriptionEquals
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import com.google.samples.apps.nowinandroid.core.model.data.NewsResource
+import com.google.samples.apps.nowinandroid.core.model.data.UserNewsResource
 import com.google.samples.apps.nowinandroid.core.testing.data.followableTopicTestData
 import com.google.samples.apps.nowinandroid.core.testing.data.userNewsResourcesTestData
+import com.google.samples.apps.nowinandroid.core.testing.repository.emptyUserData
+import kotlinx.datetime.Instant
 import org.junit.Rule
 import org.junit.Test
 
@@ -152,4 +158,69 @@ class NewsResourceCardTest {
             )
             .assertDoesNotExist()
     }
+
+    @Test
+    fun testReadingTime_displayedWithContentDescription() {
+        // 1000 words at 200 words per minute → 5 minutes.
+        val news = codelabWithContent(List(1000) { "word" }.joinToString(" "))
+
+        composeTestRule.setContent {
+            NewsResourceCardExpanded(
+                userNewsResource = news,
+                isBookmarked = false,
+                hasBeenViewed = true,
+                onToggleBookmark = {},
+                onClick = {},
+                onTopicClick = {},
+            )
+        }
+
+        val resources = composeTestRule.activity.resources
+        val minutes = resources.getQuantityString(R.plurals.core_ui_card_reading_time, 5, 5)
+        val description = resources.getQuantityString(
+            R.plurals.core_ui_card_reading_time_content_description,
+            5,
+            5,
+        )
+        composeTestRule
+            .onNodeWithText(
+                resources.getString(R.string.core_ui_card_meta_data_reading_time_text, minutes),
+            )
+            .assertContentDescriptionEquals(description)
+    }
+
+    @Test
+    fun testReadingTime_notDisplayedWhenContentEmpty() {
+        val news = codelabWithContent("")
+
+        composeTestRule.setContent {
+            NewsResourceCardExpanded(
+                userNewsResource = news,
+                isBookmarked = false,
+                hasBeenViewed = true,
+                onToggleBookmark = {},
+                onClick = {},
+                onTopicClick = {},
+            )
+        }
+
+        // Only the "date • type" separator remains: no reading time and no extra "•".
+        composeTestRule
+            .onAllNodesWithText(" • ", substring = true, useUnmergedTree = true)
+            .assertCountEquals(1)
+    }
+
+    private fun codelabWithContent(content: String) = UserNewsResource(
+        newsResource = NewsResource(
+            id = "1",
+            title = "Title",
+            content = content,
+            url = "https://example.com",
+            headerImageUrl = null,
+            publishDate = Instant.parse("2026-12-10T00:00:00Z"),
+            type = "Codelab",
+            topics = emptyList(),
+        ),
+        userData = emptyUserData,
+    )
 }

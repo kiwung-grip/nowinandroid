@@ -57,6 +57,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
@@ -74,6 +75,7 @@ import com.google.samples.apps.nowinandroid.core.designsystem.theme.NiaTheme
 import com.google.samples.apps.nowinandroid.core.model.data.FollowableTopic
 import com.google.samples.apps.nowinandroid.core.model.data.NewsResource
 import com.google.samples.apps.nowinandroid.core.model.data.UserNewsResource
+import com.google.samples.apps.nowinandroid.core.model.data.readingTimeMinutes
 import kotlinx.datetime.Instant
 import kotlinx.datetime.toJavaInstant
 import kotlinx.datetime.toJavaZoneId
@@ -160,7 +162,13 @@ fun NewsResourceCardExpanded(
                             )
                             Spacer(modifier = Modifier.size(6.dp))
                         }
-                        NewsResourceMetaData(userNewsResource.publishDate, userNewsResource.type)
+                        NewsResourceMetaData(
+                            publishDate = userNewsResource.publishDate,
+                            resourceType = userNewsResource.type,
+                            readingTimeMinutes = remember(userNewsResource.content) {
+                                readingTimeMinutes(userNewsResource.content)
+                            },
+                        )
                     }
                     Spacer(modifier = Modifier.height(14.dp))
                     NewsResourceShortDescription(userNewsResource.content)
@@ -284,16 +292,39 @@ fun dateFormatted(publishDate: Instant): String = DateTimeFormatter
 fun NewsResourceMetaData(
     publishDate: Instant,
     resourceType: String,
+    readingTimeMinutes: Int? = null,
 ) {
     val formattedDate = dateFormatted(publishDate)
-    Text(
-        if (resourceType.isNotBlank()) {
-            stringResource(R.string.core_ui_card_meta_data_text, formattedDate, resourceType)
-        } else {
-            formattedDate
-        },
-        style = MaterialTheme.typography.labelSmall,
-    )
+    Row {
+        Text(
+            if (resourceType.isNotBlank()) {
+                stringResource(R.string.core_ui_card_meta_data_text, formattedDate, resourceType)
+            } else {
+                formattedDate
+            },
+            style = MaterialTheme.typography.labelSmall,
+        )
+        // No reading time (empty content) means no separator either.
+        if (readingTimeMinutes != null) {
+            val readingTimeDescription = pluralStringResource(
+                R.plurals.core_ui_card_reading_time_content_description,
+                readingTimeMinutes,
+                readingTimeMinutes,
+            )
+            Text(
+                stringResource(
+                    R.string.core_ui_card_meta_data_reading_time_text,
+                    pluralStringResource(
+                        R.plurals.core_ui_card_reading_time,
+                        readingTimeMinutes,
+                        readingTimeMinutes,
+                    ),
+                ),
+                style = MaterialTheme.typography.labelSmall,
+                modifier = Modifier.semantics { contentDescription = readingTimeDescription },
+            )
+        }
+    }
 }
 
 @Composable
