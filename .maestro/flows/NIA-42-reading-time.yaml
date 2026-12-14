@@ -1,0 +1,31 @@
+# NIA-42 — 읽기 시간이 피드와 북마크 양쪽에서 같게 보이나
+#
+# PRD 03 성공 기준 4 "피드·북마크 양쪽 카드에 같은 값이 보인다" 를 확인한다.
+# 화면 하나만 보면 맞는데 화면을 건너가면 틀리는 종류라 E2E 로만 잡힌다.
+# 접근성(PRD 2.3)도 같이 본다 — 숫자만 읽히면 날짜와 구분이 안 된다.
+appId: ${APP_ID}
+name: NIA-42-reading-time
+tags:
+  - regression
+  - NIA-42
+---
+- runFlow: ../common/app-entry.yaml
+
+# ── 피드 ───────────────────────────────────────────────
+- assertVisible:
+    id: "forYou:feed"
+- assertVisible: ".*• 1 min"      # Maestro 는 전체 일치라 앞 공백까지 받아야 한다          # 메타 줄에 붙었나
+- assertVisible: "1 minute read"    # 스크린 리더가 이렇게 읽나 (PRD 2.3)
+- takeScreenshot: 01-feed-reading-time
+
+# ── 첫 카드를 북마크한다 ────────────────────────────────
+# 북마크 토글에는 testTag 가 없다 — contentDescription 으로 찾는다
+- tapOn:
+    text: "Bookmark"
+    index: 0
+
+# ── 북마크 화면 — 같은 값이 보이나 ──────────────────────
+- tapOn: "Saved"
+- assertVisible: ".*• 1 min"      # Maestro 는 전체 일치라 앞 공백까지 받아야 한다
+- assertVisible: "1 minute read"
+- takeScreenshot: 02-saved-reading-time
