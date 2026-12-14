@@ -2,6 +2,12 @@
 # This configuration is used by ktlint when spotless invokes it
 
 [*.{kt,kts}]
+# spotless 는 ktlint 를 부를 때 editorConfigOverride(android=true) 로 이 스타일을
+# 넘긴다 (Spotless.kt). 그런데 그건 Gradle 안에서만 전달돼서, ktlint-cli 로
+# 직접 돌리면 기본값(ktlint_official)이 걸린다. 그러면 NIA 가 멀쩡하다고 보는
+# 코드에서 multiline-expression-wrapping 이 22건 터진다.
+# 규칙은 한 자리에 적혀 있어야 둘이 같은 판정을 한다.
+ktlint_code_style = android_studio
 ij_kotlin_allow_trailing_comma=true
 ij_kotlin_allow_trailing_comma_on_call_site=true
 ktlint_function_naming_ignore_when_annotated_with=Composable, Test

@@ -168,7 +168,10 @@ tasks.register<io.gitlab.arturbosch.detekt.Detekt>("detektChanged") {
         if (nChanged == 0) {
             val f = File(outPath)
             f.parentFile?.mkdirs()
-            f.writeText("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<checkstyle version=\"4.3\"></checkstyle>\n")
+            f.writeText(
+                "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
+                    "<checkstyle version=\"4.3\"></checkstyle>\n",
+            )
             logger.lifecycle("detekt - 변경된 코틀린 파일 없음 -> $outPath")
             throw StopExecutionException()
         }

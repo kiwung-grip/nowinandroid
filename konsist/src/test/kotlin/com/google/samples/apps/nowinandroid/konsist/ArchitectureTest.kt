@@ -16,8 +16,8 @@
 package com.google.samples.apps.nowinandroid.konsist
 
 import com.lemonappdev.konsist.api.Konsist
-import org.junit.Test
 import kotlin.test.assertTrue
+import org.junit.Test
 
 /**
  * 구조 규칙.
@@ -47,7 +47,9 @@ class ArchitectureTest {
             project.files
                 .filter { "/core/" in it.path }
                 .filter { file ->
-                    file.imports.any { it.name.startsWith("com.google.samples.apps.nowinandroid.feature") }
+                    file.imports.any {
+                        it.name.startsWith("com.google.samples.apps.nowinandroid.feature")
+                    }
                 }
                 .map { it.path }
 
