@@ -1,0 +1,16 @@
+appId: ${APP_ID}
+tags:
+  - regression
+  - NIA-42
+---
+- runFlow: ../common/app-entry.yaml
+- assertVisible:
+    id: "forYou:feed"
+- assertVisible: ".*• 1 min"
+- assertVisible: "1 minute read"
+- takeScreenshot: 01-feed-reading-time
+- tapOn: "Bookmark"
+- tapOn: "Saved"
+- assertVisible: ".*• 1 min"
+- assertVisible: "1 minute read"
+- takeScreenshot: 02-saved-reading-time

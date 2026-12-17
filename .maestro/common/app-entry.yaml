@@ -1,0 +1,26 @@
+# Fresh install lands on onboarding; picking one topic gives the feed something to show.
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    text: "Don't Show Again"
+    optional: true
+# The notification prompt only appears after the dialog above closes, so wait for it before dismissing.
+- extendedWaitUntil:
+    visible: "Don.t allow"
+    timeout: 5000
+    optional: true
+- tapOn:
+    text: "Don.t allow"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: "forYou:topicSelection"
+    timeout: 20000
+- tapOn: "Compose"
+- tapOn: "Done"
+- extendedWaitUntil:
+    visible:
+      id: "newsResourceCard:.*"
+    timeout: 20000
