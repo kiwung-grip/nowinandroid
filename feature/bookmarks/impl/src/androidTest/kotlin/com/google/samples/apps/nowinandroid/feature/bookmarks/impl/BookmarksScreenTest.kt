@@ -37,11 +37,11 @@ import androidx.lifecycle.testing.TestLifecycleOwner
 import com.google.samples.apps.nowinandroid.core.testing.data.userNewsResourcesTestData
 import com.google.samples.apps.nowinandroid.core.ui.NewsFeedUiState
 import com.google.samples.apps.nowinandroid.feature.bookmarks.api.R
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 /**
  * UI tests for [BookmarksScreen] composable.
@@ -65,7 +65,9 @@ class BookmarksScreenTest {
 
         composeTestRule
             .onNodeWithContentDescription(
-                composeTestRule.activity.resources.getString(R.string.feature_bookmarks_api_loading),
+                composeTestRule.activity.resources.getString(
+                    R.string.feature_bookmarks_api_loading,
+                ),
             )
             .assertExists()
     }
@@ -168,7 +170,9 @@ class BookmarksScreenTest {
 
         composeTestRule
             .onNodeWithText(
-                composeTestRule.activity.getString(R.string.feature_bookmarks_api_empty_description),
+                composeTestRule.activity.getString(
+                    R.string.feature_bookmarks_api_empty_description,
+                ),
             )
             .assertExists()
     }
