@@ -1,0 +1,39 @@
+# 모든 시나리오가 처음에 부르는 공통 플로우.
+# 앱을 깨끗이 띄우고, 첫 실행의 관심사 고르기를 넘겨 피드에 기사가 뜰 때까지 간다.
+#
+# 팀 규칙
+#   - 버튼은 화면 글자가 아니라 태그로 먼저 찾는다 (문구가 바뀌어도 안 깨진다)
+#   - 태그가 없는 것만 글자로 찾고, 왜 글자인지 주석을 남긴다
+#   - 자주 반복되는 단계는 여기로 빼서 runFlow 한 줄로 가져간다
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+
+# 기기 안내 치우기 — 앱 동작이 아니다.
+# 16k 페이지 시스템 이미지 에뮬레이터는 "Android App Compatibility" 안내를 띄운다.
+- tapOn:
+    text: "Don't Show Again"
+    optional: true
+
+# 첫 실행이면 관심사 고르기가 먼저 나온다
+- extendedWaitUntil:
+    visible:
+      id: "forYou:topicSelection"
+    timeout: 30000
+    optional: true
+- runFlow:
+    when:
+      visible:
+        id: "forYou:topicSelection"
+    commands:
+      # 관심사 고르기의 주제 칩과 "Done" 버튼에는 testTag 가 없어 글자로 찾는다
+      - tapOn: "Compose"
+      - tapOn: "Done"
+
+# 기사 카드가 실제로 그려질 때까지 기다린다.
+# forYou:feed 는 관심사 고르기 화면에도 있어서 "떴나" 의 근거가 못 된다
+- extendedWaitUntil:
+    visible:
+      id: "newsResourceCard:.*"
+    timeout: 30000
