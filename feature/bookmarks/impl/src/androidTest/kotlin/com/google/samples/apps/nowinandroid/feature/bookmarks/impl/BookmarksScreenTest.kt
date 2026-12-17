@@ -34,12 +34,17 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.testing.TestLifecycleOwner
+import com.google.samples.apps.nowinandroid.core.model.data.NewsResource
+import com.google.samples.apps.nowinandroid.core.model.data.UserNewsResource
 import com.google.samples.apps.nowinandroid.core.testing.data.userNewsResourcesTestData
+import com.google.samples.apps.nowinandroid.core.testing.repository.emptyUserData
 import com.google.samples.apps.nowinandroid.core.ui.NewsFeedUiState
+import com.google.samples.apps.nowinandroid.core.ui.R as CoreUiR
 import com.google.samples.apps.nowinandroid.feature.bookmarks.api.R
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.Instant
 import org.junit.Rule
 import org.junit.Test
 
@@ -200,5 +205,43 @@ class BookmarksScreenTest {
         assertEquals(false, undoStateCleared)
         testLifecycleOwner.handleLifecycleEvent(event = Lifecycle.Event.ON_STOP)
         assertEquals(true, undoStateCleared)
+    }
+
+    @Test
+    fun readingTime_displayedOnBookmarkedCard() {
+        val thousandWordsResource = UserNewsResource(
+            newsResource = NewsResource(
+                id = "reading-time",
+                title = "Reading time",
+                content = List(1000) { "word" }.joinToString(" "),
+                url = "https://developer.android.com",
+                headerImageUrl = null,
+                publishDate = Instant.parse("2021-11-09T00:00:00.000Z"),
+                type = "Article",
+                topics = emptyList(),
+            ),
+            userData = emptyUserData.copy(bookmarkedNewsResources = setOf("reading-time")),
+        )
+
+        composeTestRule.setContent {
+            BookmarksScreen(
+                feedState = NewsFeedUiState.Success(listOf(thousandWordsResource)),
+                onShowSnackbar = { _, _ -> false },
+                removeFromBookmarks = {},
+                onTopicClick = {},
+                onNewsResourceViewed = {},
+            )
+        }
+
+        val resources = composeTestRule.activity.resources
+        composeTestRule
+            .onNodeWithText(
+                resources.getString(
+                    CoreUiR.string.core_ui_card_meta_data_reading_time_text,
+                    resources.getQuantityString(CoreUiR.plurals.core_ui_card_reading_time, 5, 5),
+                ),
+                useUnmergedTree = true,
+            )
+            .assertExists()
     }
 }

@@ -23,6 +23,15 @@
 
     <string name="core_ui_card_tap_action">Open Resource Link</string>
     <string name="core_ui_card_meta_data_text">%1$s • %2$s</string>
+    <string name="core_ui_card_meta_data_reading_time_text">" • %1$s"</string>
+    <plurals name="core_ui_card_reading_time">
+        <item quantity="one">%d min</item>
+        <item quantity="other">%d min</item>
+    </plurals>
+    <plurals name="core_ui_card_reading_time_content_description">
+        <item quantity="one">%d minute read</item>
+        <item quantity="other">%d minutes read</item>
+    </plurals>
 
     <string name="core_ui_topic_chip_content_description_when_followed">%1$s is followed</string>
     <string name="core_ui_topic_chip_content_description_when_not_followed">%1$s is not followed</string>

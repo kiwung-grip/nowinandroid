@@ -18,12 +18,18 @@ package com.google.samples.apps.nowinandroid.core.ui
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertContentDescriptionEquals
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import com.google.samples.apps.nowinandroid.core.model.data.NewsResource
+import com.google.samples.apps.nowinandroid.core.model.data.UserNewsResource
 import com.google.samples.apps.nowinandroid.core.testing.data.followableTopicTestData
 import com.google.samples.apps.nowinandroid.core.testing.data.userNewsResourcesTestData
+import com.google.samples.apps.nowinandroid.core.testing.repository.emptyUserData
+import kotlinx.datetime.Instant
 import org.junit.Rule
 import org.junit.Test
 
@@ -152,4 +158,79 @@ class NewsResourceCardTest {
             )
             .assertDoesNotExist()
     }
+
+    @Test
+    fun testReadingTime_displayedInMetaData() {
+        setCard(userNewsResourceWithContent(words(1000)))
+
+        composeTestRule
+            .onNodeWithText(readingTimeText(minutes = 5), useUnmergedTree = true)
+            .assertIsDisplayed()
+    }
+
+    @Test
+    fun testReadingTime_hasContentDescription() {
+        setCard(userNewsResourceWithContent(words(1000)))
+
+        composeTestRule
+            .onNodeWithContentDescription(
+                composeTestRule.activity.resources.getQuantityString(
+                    R.plurals.core_ui_card_reading_time_content_description,
+                    5,
+                    5,
+                ),
+                useUnmergedTree = true,
+            )
+            .assertExists()
+    }
+
+    @Test
+    fun testReadingTime_hiddenWhenContentEmpty() {
+        setCard(userNewsResourceWithContent(""))
+
+        composeTestRule
+            .onNodeWithText("min", substring = true, useUnmergedTree = true)
+            .assertDoesNotExist()
+        composeTestRule
+            .onAllNodesWithText(" • ", substring = true, useUnmergedTree = true)
+            .assertCountEquals(1)
+    }
+
+    private fun setCard(userNewsResource: UserNewsResource) {
+        composeTestRule.setContent {
+            NewsResourceCardExpanded(
+                userNewsResource = userNewsResource,
+                isBookmarked = false,
+                hasBeenViewed = true,
+                onToggleBookmark = {},
+                onClick = {},
+                onTopicClick = {},
+            )
+        }
+    }
+
+    private fun readingTimeText(minutes: Int): String = composeTestRule.activity.getString(
+        R.string.core_ui_card_meta_data_reading_time_text,
+        composeTestRule.activity.resources.getQuantityString(
+            R.plurals.core_ui_card_reading_time,
+            minutes,
+            minutes,
+        ),
+    )
+
+    private fun words(count: Int): String = List(count) { "word" }.joinToString(" ")
+
+    private fun userNewsResourceWithContent(content: String) = UserNewsResource(
+        newsResource = NewsResource(
+            id = "reading-time",
+            title = "Reading time",
+            content = content,
+            url = "https://developer.android.com",
+            headerImageUrl = null,
+            publishDate = Instant.parse("2021-11-09T00:00:00.000Z"),
+            type = "Article",
+            topics = emptyList(),
+        ),
+        userData = emptyUserData,
+    )
 }

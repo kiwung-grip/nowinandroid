@@ -57,10 +57,12 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
@@ -74,6 +76,7 @@ import com.google.samples.apps.nowinandroid.core.designsystem.theme.NiaTheme
 import com.google.samples.apps.nowinandroid.core.model.data.FollowableTopic
 import com.google.samples.apps.nowinandroid.core.model.data.NewsResource
 import com.google.samples.apps.nowinandroid.core.model.data.UserNewsResource
+import com.google.samples.apps.nowinandroid.core.model.data.readingTimeMinutes
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
@@ -160,7 +163,14 @@ fun NewsResourceCardExpanded(
                             )
                             Spacer(modifier = Modifier.size(6.dp))
                         }
-                        NewsResourceMetaData(userNewsResource.publishDate, userNewsResource.type)
+                        val readingTimeMinutes = remember(userNewsResource.content) {
+                            readingTimeMinutes(userNewsResource.content)
+                        }
+                        NewsResourceMetaData(
+                            publishDate = userNewsResource.publishDate,
+                            resourceType = userNewsResource.type,
+                            readingTimeMinutes = readingTimeMinutes,
+                        )
                     }
                     Spacer(modifier = Modifier.height(14.dp))
                     NewsResourceShortDescription(userNewsResource.content)
@@ -284,16 +294,43 @@ fun dateFormatted(publishDate: Instant): String = DateTimeFormatter
 fun NewsResourceMetaData(
     publishDate: Instant,
     resourceType: String,
+    readingTimeMinutes: Int? = null,
 ) {
     val formattedDate = dateFormatted(publishDate)
-    Text(
-        if (resourceType.isNotBlank()) {
-            stringResource(R.string.core_ui_card_meta_data_text, formattedDate, resourceType)
-        } else {
-            formattedDate
-        },
-        style = MaterialTheme.typography.labelSmall,
-    )
+    Row {
+        // Date and type give way on narrow cards so the reading time is never cut off.
+        Text(
+            if (resourceType.isNotBlank()) {
+                stringResource(R.string.core_ui_card_meta_data_text, formattedDate, resourceType)
+            } else {
+                formattedDate
+            },
+            style = MaterialTheme.typography.labelSmall,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false),
+        )
+        if (readingTimeMinutes != null) {
+            val readingTimeDescription = pluralStringResource(
+                R.plurals.core_ui_card_reading_time_content_description,
+                readingTimeMinutes,
+                readingTimeMinutes,
+            )
+            Text(
+                stringResource(
+                    R.string.core_ui_card_meta_data_reading_time_text,
+                    pluralStringResource(
+                        R.plurals.core_ui_card_reading_time,
+                        readingTimeMinutes,
+                        readingTimeMinutes,
+                    ),
+                ),
+                style = MaterialTheme.typography.labelSmall,
+                maxLines = 1,
+                modifier = Modifier.semantics { contentDescription = readingTimeDescription },
+            )
+        }
+    }
 }
 
 @Composable
